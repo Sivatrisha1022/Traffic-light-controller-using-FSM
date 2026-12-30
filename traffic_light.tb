@@ -1,0 +1,49 @@
+`timescale 1ns / 1ps
+
+module tb_traffic_light_controller();
+
+    // Inputs to Design Under Test (DUT)
+    reg clk;
+    reg rst;
+
+    // Outputs from DUT
+    wire [2:0] ns_lights;
+    wire [2:0] ew_lights;
+
+    // Instantiate the DUT
+    traffic_light_controller uut (
+        .clk(clk),
+        .rst(rst),
+        .ns_lights(ns_lights),
+        .ew_lights(ew_lights)
+    );
+
+    // Generate Clock Signal (100MHz clock, 10ns period)
+    always begin
+        #5 clk = ~clk;
+    end
+
+    // Stimulus Block
+    initial begin
+        // Initialize Inputs
+        clk = 0;
+        rst = 1;
+        
+        // Hold reset for 2 clock cycles
+        #20;
+        rst = 0;
+        
+        // Let the simulation run through at least two complete FSM cycles
+        // Green(10) + Yellow(3) + Green(10) + Yellow(3) = 26 cycles * 10ns = 260ns per loop
+        #600;
+        
+        // Test system behavior under mid-cycle reset
+        rst = 1;
+        #20;
+        rst = 0;
+        
+        #200;
+        $finish; // End simulation
+    end
+      
+endmodule
